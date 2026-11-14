@@ -1,0 +1,14 @@
+{
+  "name": "r4d01",
+  "owner": {
+    "name": "r4d01"
+  },
+  "description": "r4d01's plugins for Claude Code and Codex",
+  "plugins": [
+    {
+      "name": "dev-team",
+      "source": "./claude/dev-team",
+      "description": "Product manager, architect, engineer, tester, code reviewer, documenter, devil's advocate and rubber duck: a team that takes a project from idea to reviewed, tested, documented code."
+    }
+  ]
+}

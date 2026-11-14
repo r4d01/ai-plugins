@@ -1,0 +1,11 @@
+{
+  "name": "dev-team",
+  "version": "1.0.1",
+  "description": "Product manager, architect, engineer, tester, code reviewer, documenter, devil's advocate and rubber duck: a team that takes a project from idea to reviewed, tested, documented code.",
+  "author": {
+    "name": "r4d01"
+  },
+  "repository": "https://github.com/r4d01/ai-plugins",
+  "license": "MIT",
+  "skills": "./skills/"
+}
