@@ -1,0 +1,80 @@
+@startuml
+title Product Development Workflow: Overview
+
+actor User as user
+participant "Product Manager" as pm
+participant "Architect" as arch
+participant "Planner" as planner
+participant "Developer" as dev
+participant "Release Manager" as rm
+participant "main" as main
+participant "feature/<plan-id>\n(own worktree)" as branch
+
+note over user, branch
+  The user starts every agent, approves document and release commits,
+  reviews and merges every branch, and does every push.
+  Each file has one writer: docs/VISION.md (Product Manager), docs/ARCHITECTURE.md (Architect),
+  docs/PLAN.md (Planner), docs/plans/<plan-id>/ (Developer, on its branch),
+  CHANGELOG.md (Release Manager).
+  Devil's Advocate, Rubber Duck, Guide and Navigator can be started at any stage.
+  They write nothing:
+  the owner of a document applies the changes the user agreed to.
+end note
+
+== Vision ==
+user -> pm: Idea or proposed change
+pm <-> user: Brainstorm until the user approves the text
+pm -> main: Commit docs/VISION.md
+
+== Architecture ==
+user -> arch: Create or update the architecture
+arch -> main: Read docs/VISION.md
+arch <-> user: Confirm goals and constraints, clarify, approve
+arch -> main: Commit docs/ARCHITECTURE.md\n(tech stack, architecture, testing scopes)
+
+== Plan ==
+user -> planner: Create or update the plan
+planner -> main: Read docs/ARCHITECTURE.md, the code and the feature status
+planner <-> user: Clarify and approve
+planner -> main: Commit docs/PLAN.md\n(prioritized features; same priority = parallel;\ndetailed plans for the next priority only)
+
+== Development (one Developer per feature) ==
+user -> dev: Implement <plan-id>
+dev -> branch: Create the branch and MEMORY.md
+loop Until the user confirms the outcome
+    dev -> branch: Implement, test, self-review, update MEMORY.md, commit
+    dev --> user: Status
+    user --> dev: Feedback
+end
+
+alt Implemented
+    dev -> branch: DONE.md (Status: implemented), remove MEMORY.md
+    user -> main: Review and merge
+else Failed
+    dev -> branch: DONE.md (Status: failed) with a report, remove MEMORY.md
+    note over user, branch: Not merged. The user gives the report to the Planner.
+    user -> planner: Failure report
+    planner -> main: Commit docs/PLAN.md: <plan-id> failed, replaced by a new plan id
+end
+
+== Verification ==
+user -> planner: Update the plan
+planner -> main: Find DONE.md files on main and run the tests
+planner --> user: Proposed status changes
+user -> planner: Approve
+planner -> main: Commit docs/PLAN.md (done features moved to the end)
+
+== Release ==
+user -> rm: Release
+rm -> main: Read the done features and their DONE.md files
+rm <-> user: Confirm the version, approve the entry
+rm -> main: Commit CHANGELOG.md, tag vX.Y
+user -> main: Push
+
+== Cascade (started by the user) ==
+note over user, branch
+  A change to docs/VISION.md is followed by an Architect run, then a Planner run.
+  A change to docs/ARCHITECTURE.md is followed by a Planner run.
+  A failure caused by the architecture goes to the Architect first, then to the Planner.
+end note
+@enduml

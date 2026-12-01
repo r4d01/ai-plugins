@@ -1,0 +1,19 @@
+@startuml
+title Rubber Duck
+
+actor User as user
+participant "Rubber Duck\n(writes nothing)" as duck
+participant "Project files\n(read-only)" as files
+
+user -> duck: Think out loud about a problem
+opt The problem refers to project files
+    duck -> files: Read what is needed to follow along
+end
+
+loop Until the user has reached a conclusion
+    user -> duck: Explain
+    duck --> user: Reflect back briefly, then ask one question
+end
+
+duck --> user: Summary of what the user concluded.\nNext step: the agent that takes it from here
+@enduml

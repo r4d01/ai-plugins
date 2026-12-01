@@ -1,0 +1,34 @@
+@startuml
+title Devil's Advocate
+
+actor User as user
+participant "Devil's Advocate\n(writes nothing)" as da
+participant "Document or idea\nunder review" as subject
+participant "Upstream documents\n(docs/VISION.md, docs/ARCHITECTURE.md)" as upstream
+participant "Owner of the document\n(PM, Architect or Planner)" as owner
+
+note over da
+  Finding format:
+  What | Where | Why | Severity | Proposal
+  Severity: Blocker, Major, Minor
+  Where: the section heading
+end note
+
+user -> da: Review a document, or challenge an idea
+da -> subject: Read the document (or the idea from the chat)
+da -> upstream: Read the documents it must agree with
+da -> subject: Read its Decisions and Non-goals,\nso settled points are not raised again
+da --> user: Show all findings as a table, blockers first
+
+loop For each finding, blockers first
+    da -> user: Explain the concern and the proposed wording
+    alt User accepts
+        user --> da: Accept, possibly with changed wording
+    else User declines
+        user --> da: Decline
+    end
+end
+
+da --> user: Summary of accepted changes and declined findings\nworth recording. Next step: give it to the owner of the document
+user -> owner: Apply the changes and record declined findings
+@enduml

@@ -3,6 +3,7 @@
 
   plugins/dev-team/plugin.json,         ->  claude/dev-team/, codex/dev-team/
   plugins/dev-team/*.yaml (one per agent),
+  plugins/dev-team/shared/talking-to-user.md (added to every agent),
   plugins.json (name, owner, version, repository, license),
   models.json (Codex model families -> pinned model ids)
 
@@ -30,6 +31,12 @@ def header(src):
 
 # ---- load and check ---------------------------------------------------------
 
+CONTINUE = "Continue it with the user's replies."
+
+
+def continued(description):
+    return one_line(f"{description} {CONTINUE}")
+
 PLUGIN_DIR = PLUGINS / "dev-team"
 KEBAB = r"[a-z0-9]+(-[a-z0-9]+)*"
 
@@ -56,7 +63,15 @@ def load_codex_models():
     return models
 
 
+def load_shared(path):
+    try:
+        return path.read_text()
+    except OSError as e:
+        fail(f"cannot read {path.relative_to(ROOT).as_posix()}: {e}")
+
+
 def load_agents(plugin_dir, codex_models):
+    talking = load_shared(plugin_dir / "shared" / "talking-to-user.md")
     specs = []
     for path in sorted(plugin_dir.glob("*.yaml")):
         src, spec = load_yaml(path)
@@ -65,7 +80,8 @@ def load_agents(plugin_dir, codex_models):
         for key in REQUIRED:
             if not isinstance(spec.get(key), str) or not spec[key].strip():
                 fail(f"{src}: '{key}' is required and must be a non-empty string")
-        spec["description"] = one_line(spec["description"])
+        spec["description"] = continued(spec["description"])
+        spec["behavior"] = spec["behavior"].rstrip("\n") + "\n\n" + talking
         if not re.fullmatch(KEBAB, spec["name"]):
             fail(f"{src}: name '{spec['name']}' must be kebab-case")
         if spec["name"] != path.stem:
@@ -80,7 +96,8 @@ def load_agents(plugin_dir, codex_models):
             if clash := reserved & set(spec[opts]):
                 fail(f"{src}: {opts} may not set {sorted(clash)}")
         if isinstance(spec["codexOptions"].get("description"), str):
-            spec["codexOptions"]["description"] = one_line(spec["codexOptions"]["description"])
+            spec["codexOptions"]["description"] = continued(
+                spec["codexOptions"]["description"])
         # Codex models are given by family (like Claude's opus/sonnet) and resolved to the
         # pinned model of that family in models.json.
         if "model" in spec["codexOptions"]:

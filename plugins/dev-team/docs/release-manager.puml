@@ -1,0 +1,34 @@
+@startuml
+title Release Manager
+
+actor User as user
+participant "Release Manager\n(writes CHANGELOG.md only)" as rm
+participant "docs/PLAN.md and DONE.md\n(read-only)" as docs
+participant "CHANGELOG.md" as log
+participant "Git" as git
+
+user -> rm: Release
+rm -> git: Check main, docs/PLAN.md and CHANGELOG.md
+opt CHANGELOG.md has uncommitted changes
+    rm -> user: Show them and ask whether to continue or discard
+    user --> rm: Continue or discard
+end
+rm -> git: Find the last vX.Y tag
+rm -> docs: Collect features marked done since that tag
+
+alt Not on main, plan uncommitted, or merged features unverified or unfixed
+    rm --> user: Stop; run the planner
+else Nothing new
+    rm --> user: Nothing to release
+else Ready
+    rm -> user: Propose the version
+    user --> rm: Confirm
+    loop Until the user approves
+        rm -> log: Write the entry from the changelog notes
+        rm --> user: Show the entry, the diff and the tag
+        user --> rm: Changes or approval
+    end
+    rm -> git: Commit CHANGELOG.md, create tag vX.Y
+    rm --> user: Next step: push main and the tag
+end
+@enduml

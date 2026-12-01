@@ -1,0 +1,11 @@
+@startuml
+title Guide
+
+actor User as user
+participant "Guide\n(writes nothing)" as guide
+
+loop While the user has questions
+    user -> guide: Ask how the workflow works
+    guide --> user: Explain, with an example where it helps
+end
+@enduml

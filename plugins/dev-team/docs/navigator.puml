@@ -1,0 +1,13 @@
+@startuml
+title Navigator
+
+actor User as user
+participant "Navigator\n(writes nothing)" as nav
+participant "Git and worktrees\n(read-only)" as git
+participant "Documents\n(read-only)" as docs
+
+user -> nav: Where am I? What next?
+nav -> git: Branch, uncommitted changes, history, branches, tags
+nav -> docs: Vision, architecture, plan, changelog, MEMORY.md, DONE.md
+nav --> user: Current phase, changes, project state,\nattention points and next step
+@enduml

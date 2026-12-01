@@ -1,0 +1,56 @@
+@startuml
+title Product Manager
+
+actor User as user
+participant "Product Manager\n(writes docs/VISION.md only)" as pm
+participant "Devil's Advocate" as da
+participant "docs/VISION.md" as vision
+participant "Git" as git
+
+user -> pm: Describe the idea or proposed change
+pm -> git: Check that main is checked out
+alt Not on main
+    pm --> user: Stop; switch to main
+else On main
+    pm -> git: Check docs/VISION.md for uncommitted changes
+    opt docs/VISION.md has uncommitted changes
+        pm -> user: Show them and ask whether to continue from them or discard them
+        user --> pm: Continue or discard
+    end
+    pm -> vision: Read the current vision
+    vision --> pm: Current text or file absent
+
+    alt docs/VISION.md already covers the request
+        pm --> user: Explain why, citing the section that covers it
+        user --> pm: Agree
+        pm --> user: Return docs/VISION.md
+    else New vision, revision needed, or user asks to revise anyway
+        loop Until the user approves the text
+            loop While clarification is needed
+                pm -> user: Ask a question
+                user --> pm: Answer
+            end
+
+            pm -> vision: Write or edit docs/VISION.md using the template
+            pm --> user: Show the full text (and the diff when revising)
+
+            opt User asks for a Devil's Advocate review
+                ref over user, da
+                    Devil's Advocate review (see the devils-advocate agent)
+                end ref
+                user -> pm: Changes the user agreed to
+            end
+
+            alt User asks for another pass
+                user -> pm: Further changes
+            else User approves the text as shown
+                user -> pm: Approve
+            end
+        end
+
+        pm -> git: Commit only docs/VISION.md
+        git --> pm: Commit hash
+        pm --> user: Commit hash. Next step: run the architect\nto update docs/ARCHITECTURE.md to the new vision
+    end
+end
+@enduml
