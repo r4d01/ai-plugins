@@ -152,13 +152,15 @@ PyYAML. Generation does not fetch, change versions, stage files, or commit.
 
 Run `./run.sh` to clean and prepare a release, or `./publish.sh` to prepare one without
 cleaning first. Publishing fetches `origin` when configured, so it needs network access.
-Neither command pushes; review the resulting commit and push yourself.
+Neither command pushes; review the resulting commit and push yourself. Once the release commit
+is merged into `main`, run `./tag-release.sh` on `main` and push the tag it names.
 
 | Script | Does |
 |---|---|
 | `./clean.sh` | Deletes `claude/`, `codex/`, `.claude-plugin/`, and the entire `.agents/` directory; all are generated. |
 | `./generate.sh` | Builds from local sources, the current version, and pinned models. |
 | `./publish.sh` | Fetches, sets the release version, builds, and offers a selected-file commit. |
+| `./tag-release.sh` | Tags the current `main` with the version from `plugins.json` (`vX.Y.Z`), once it matches `origin/main`. |
 | `./run.sh` | Waits 3 seconds (Ctrl+C to stop), then runs `clean.sh` and `publish.sh`. |
 
 Publishing sets the version in `plugins.json` to the remote default branch's version plus
