@@ -2,7 +2,7 @@
   "name": "r4d01",
   "owner": "r4d01",
   "description": "r4d01's plugins for Claude Code and Codex",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "repository": "https://github.com/r4d01/ai-plugins",
   "license": "MIT"
 }

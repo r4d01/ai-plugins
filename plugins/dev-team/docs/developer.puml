@@ -1,0 +1,51 @@
+@startuml
+title Developer
+
+actor User as user
+participant "Developer\n(writes code, docs and docs/plans/<plan-id>/\non its own branch only)" as dev
+participant "docs/PLAN.md and\nARCHITECTURE.md\n(read-only)" as docs
+participant "feature/<plan-id>\nin its own worktree" as branch
+participant "MEMORY.md" as memory
+participant "DONE.md" as done
+participant "Git" as git
+
+user -> dev: Implement <plan-id>
+dev -> docs: Read the feature in docs/PLAN.md and the architecture
+dev -> git: Does branch feature/<plan-id> exist?
+
+alt Branch exists
+    dev -> branch: Open its worktree (re-create it if it is gone)
+    dev -> memory: Read MEMORY.md and continue from it
+else No branch
+    dev -> dev: Check the feature is to do, has a detailed plan,\nand its dependencies are done
+    opt A check fails
+        dev -> user: Explain what is missing and ask how to proceed
+        user --> dev: Proceed, or stop and run the planner
+    end
+    dev -> git: git worktree add <path> -b feature/<plan-id> main
+    dev -> memory: Create MEMORY.md
+    dev -> git: Commit on the branch
+end
+
+loop Until the user confirms the outcome
+    dev -> branch: Implement the next step of the plan
+    dev -> branch: Run the tests the plan names\n(all testing scopes before proposing the feature as implemented)
+    dev -> dev: Self-review: security, bugs, plan, complexity
+    dev -> memory: Update the status, decisions and next steps
+    dev -> git: Commit on the branch
+    dev --> user: Status and test results
+    user --> dev: Feedback, "implemented" (only when all tests pass), or "failed"
+end
+
+alt User confirms the feature is implemented
+    dev -> done: Write DONE.md (Status: implemented)
+    dev -> memory: Remove MEMORY.md
+    dev -> git: Commit on the branch
+    dev --> user: Next step: review and merge, remove the worktree,\nthen run the planner to verify the feature
+else User agrees the feature failed
+    dev -> done: Write DONE.md (Status: failed) with a detailed report
+    dev -> memory: Remove MEMORY.md
+    dev -> git: Commit on the branch
+    dev --> user: Next step: do not merge;\ngive the report to the planner
+end
+@enduml

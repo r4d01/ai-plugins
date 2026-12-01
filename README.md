@@ -8,46 +8,67 @@ marketplace for both.
 
 ### dev-team
 
-A dev team that takes a project from a messy idea to reviewed, tested, documented commits.
+A workflow for one person's local development that takes a project from an idea to tagged
+releases, one feature per branch.
 
 | Agent | Does | Writes | Model (Claude / Codex) |
 |---|---|---|---|
-| `product-manager` | Turns an idea into a vision, researches alternatives, guards scope | `docs/VISION.md` | opus / sol |
-| `architect` | Turns the vision into a design, decisions and a step-by-step plan | `docs/ARCHITECTURE.md`, `docs/plans/NN-name.md` | opus / sol |
-| `engineer` | Implements one plan step, fixes findings, commits the step | code, step log | sonnet / terra |
-| `tester` | Writes and runs tests for the step, runs linters | tests, `docs/TESTING.md`, step log | sonnet / terra |
-| `code-reviewer` | Reviews uncommitted changes: security, bugs, plan drift, complexity | nothing | opus / sol |
-| `documenter` | Updates README, developer docs, CHANGELOG and the as-built design | docs, `docs/DESIGN.md`, step log | sonnet / terra |
-| `devils-advocate` | Argues against the vision, the plan, or finished work | nothing | opus / sol |
-| `rubber-duck` | Asks questions that help you decide whether a solution is kept simple (KISS) | `docs/notes/rubber-duck.md` | sonnet / terra |
+| `product-manager` | Brainstorms the product, researches alternatives | `docs/VISION.md` | opus / sol |
+| `architect` | Tech stack, architecture and testing scopes | `docs/ARCHITECTURE.md` | opus / sol |
+| `planner` | Prioritized, decoupled features; verifies merged ones | `docs/PLAN.md` | opus / sol |
+| `developer` | Builds one feature: code, tests, docs, self-review, commits | code, docs, `docs/plans/<plan-id>/` on `feature/<plan-id>` | sonnet / terra |
+| `release-manager` | Releases verified features | `CHANGELOG.md`, tag `vX.Y` | sonnet / terra |
+| `devils-advocate` | Challenges a document or idea, proposes changes | nothing | opus / sol |
+| `rubber-duck` | Listens and asks questions while you think | nothing | sonnet / terra |
+| `guide` | Explains how the workflow works | nothing | sonnet / terra |
+| `navigator` | Recaps where your project stands and what to do next | nothing | sonnet / terra |
 
-The **step log**, `docs/plans/NN-name.log.md`, is the memory the agents on a step share. The
-engineer creates it; the engineer, tester and documenter append a short entry after each run;
-the code reviewer and the architect read it.
+Each file has one writer; if it needs a change, ask its owner. You start every agent, approve
+document and release commits, review and merge every branch, and push. The developer commits on
+its own branch without asking. No agent starts another, merges or pushes.
 
-No agent pushes, and none commits without your approval unless you allow it.
+New here? Ask the `guide`. Coming back to a project? Ask the `navigator`: it tells you your
+branch, uncommitted changes, current phase and next step.
 
 #### Workflow
 
 ```
-idea ─▶ product-manager ─▶ devils-advocate ─▶ docs/VISION.md
-     ─▶ architect       ─▶ devils-advocate ─▶ docs/ARCHITECTURE.md + docs/plans/
-     ─▶ for each step:  engineer ─▶ tester + code-reviewer ─▶ engineer fixes (repeat)
-                        ─▶ documenter ─▶ engineer commits
-     ─▶ devils-advocate ─▶ you push
+idea ─▶ product-manager ─▶ docs/VISION.md
+     ─▶ architect       ─▶ docs/ARCHITECTURE.md
+     ─▶ planner         ─▶ docs/PLAN.md
+     ─▶ developer (one per feature) ─▶ you review and merge
+     ─▶ planner verifies on main
+     ─▶ release-manager ─▶ CHANGELOG.md + tag vX.Y ─▶ you push
 ```
 
-1. **Vision.** Describe your idea to the `product-manager`. It asks questions in rounds;
-   answer by continuing it. Check the draft with the `devils-advocate`, then approve.
-2. **Plan.** The `architect` reads the vision and code, asks its own questions, and writes the
-   architecture and one plan file per step. Check with the `devils-advocate`, then approve.
-3. **Steps.** For each plan step: the `engineer` implements it; the `tester` and
-   `code-reviewer` report findings; the `engineer` fixes them until both are clean; the
-   `documenter` updates the docs; the `engineer` commits.
-4. **Push.** Run the `devils-advocate` on the finished work, then push.
+1. **Vision, architecture, plan.** Each agent asks questions, edits its document in the working
+   tree and commits it when you approve. A change cascades down this chain, driven by you. Run
+   the `devils-advocate` on any document before approving it.
+2. **Features.** Features with the same priority (`P1`, `P2`, ...) share no files, so their
+   developers can run in parallel, each in its own git worktree. `MEMORY.md` lets a new session
+   resume; `DONE.md` reports the result. Never merge a failed feature: give its report to the
+   planner.
+3. **Verification.** After merging, run the planner: it tests `main` and marks features done.
+4. **Release.** The `release-manager` writes the changelog and creates the tag. You push.
 
-Not sure an idea, design or piece of code is as simple as it can be? Ask the `rubber-duck`. It
-won't give a verdict: it asks questions until you can decide.
+Diagrams: [`plugins/dev-team/docs/`](plugins/dev-team/docs/) (PlantUML).
+
+#### Hand-offs
+
+| When this agent finishes... | ...it points you to |
+|---|---|
+| product-manager changed `docs/VISION.md` | architect |
+| architect changed `docs/ARCHITECTURE.md` | planner |
+| architect stopped on a missing or unclear vision | product-manager |
+| planner changed `docs/PLAN.md` | a developer for each feature ready to start |
+| planner marked features done | release-manager (optional) |
+| planner stopped on a problem in the architecture or vision | architect (or product-manager) |
+| developer finished a feature | your review and merge, then planner |
+| developer's feature failed | planner, with the `DONE.md` report |
+| release-manager released | you: push `main` and the tag |
+| release-manager found `main` not ready | planner |
+| devils-advocate finished a review | the owner of the reviewed document |
+| rubber-duck reached a conclusion | the agent whose document it changes |
 
 ## Claude Code
 
@@ -64,7 +85,7 @@ subagent:
 ```
 Use the product-manager agent: I want a CLI that syncs my dotfiles.
 Continue the product-manager with my answers: ...
-Use the code-reviewer agent on the uncommitted changes.
+Use the developer agent: implement 014-user-login
 ```
 
 Update through the `r4d01` marketplace in `/plugin`. If you have old copies of these agents in
@@ -90,7 +111,7 @@ conversation:
 
 ```
 $product-manager I want a CLI that syncs my dotfiles.
-$code-reviewer review the uncommitted changes
+$developer implement 014-user-login
 ```
 
 For real subagents (own context and model), clone the repo, link its TOML files and ask for
@@ -105,7 +126,7 @@ ln -s ~/.local/share/ai-plugins/codex/dev-team/agents/*.toml ~/.codex/agents/
 The links follow the clone: run `git -C ~/.local/share/ai-plugins pull` to update them.
 
 ```
-Use the code-reviewer agent on the uncommitted changes.
+Use the developer agent: implement 014-user-login
 ```
 
 ## Development
@@ -115,6 +136,8 @@ plugins.json                    marketplace metadata and version
 models.json                     pinned Codex model IDs by family
 plugins/<plugin>/plugin.json    plugin description and Codex category
 plugins/dev-team/<agent>.yaml   one agent: name, description, behavior, claude/codexOptions
+plugins/dev-team/docs/*.puml    workflow diagrams, not shipped
+plugins/dev-team/shared/talking-to-user.md   text the generator adds to every agent
 build/NN-generate-*.py        one per plugin, run in name order; 99- writes the marketplaces
 build/common.py               shared helpers, not run
 claude/ codex/ .claude-plugin/ .agents/   generated, never edit

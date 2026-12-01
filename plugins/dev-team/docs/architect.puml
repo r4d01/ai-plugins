@@ -1,0 +1,82 @@
+@startuml
+title Architect
+
+actor User as user
+participant "Architect\n(writes docs/ARCHITECTURE.md only)" as arch
+participant "Devil's Advocate" as da
+participant "docs/VISION.md\n(read-only)" as vision
+participant "Codebase\n(read-only)" as code
+participant "docs/ARCHITECTURE.md" as archdoc
+participant "Git" as git
+
+user -> arch: Create or update the architecture, or describe a proposed change
+arch -> git: Check that main is checked out
+alt Not on main
+    arch --> user: Stop; switch to main
+else On main
+    arch -> git: Check that docs/VISION.md exists and has no uncommitted changes
+
+    alt docs/VISION.md is missing or has uncommitted changes
+        arch --> user: Stop; finish the vision with the Product Manager first
+    else docs/VISION.md is committed
+        arch -> git: Check docs/ARCHITECTURE.md for uncommitted changes
+        opt docs/ARCHITECTURE.md has uncommitted changes
+            arch -> user: Show them and ask whether to continue or discard
+            user --> arch: Continue or discard
+        end
+        arch -> vision: Read the vision
+        arch -> archdoc: Read the current architecture, if any
+        arch -> code: Read the existing code, if any
+
+        alt docs/ARCHITECTURE.md already covers the request and the current vision
+            arch --> user: Explain why, citing the section that covers it
+            user --> arch: Agree
+            arch --> user: Return docs/ARCHITECTURE.md
+        else New architecture, vision changed, revision needed, or user asks to revise anyway
+            arch --> user: Summarize the goals and constraints from the vision\nthat will drive the architecture
+            loop Until the user confirms the summary
+                user --> arch: Correct or confirm
+            end
+
+            loop Until the user approves the text
+                loop While clarification is needed
+                    arch -> user: Ask a question
+                    user --> arch: Answer
+                end
+
+                opt The work shows a gap or conflict in docs/VISION.md
+                    arch -> user: Explain the gap and ask how to proceed
+                    alt User wants to fix the vision first
+                        user --> arch: Fix the vision first
+                        break
+                            arch --> user: Stop; run the Product Manager, then come back
+                        end
+                    else User accepts an assumption
+                        user --> arch: Proceed with the agreed assumption
+                    end
+                end
+
+                arch -> archdoc: Write or edit docs/ARCHITECTURE.md using the template\n(tech stack, architecture, testing scopes with commands)
+                arch --> user: Show the full text (and the diff when revising)
+
+                opt User asks for a Devil's Advocate review
+                    ref over user, da
+                        Devil's Advocate review (see the devils-advocate agent)
+                    end ref
+                    user -> arch: Changes the user agreed to
+                end
+
+                alt User asks for another pass
+                    user -> arch: Further changes
+                else User approves the text as shown
+                    user -> arch: Approve
+                end
+            end
+
+            arch -> git: Commit only docs/ARCHITECTURE.md
+            git --> arch: Commit hash
+            arch --> user: Commit hash. Next step: run the planner\nto update docs/PLAN.md to the new architecture
+        end
+    end
+end
+@enduml

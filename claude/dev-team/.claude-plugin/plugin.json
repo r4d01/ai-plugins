@@ -1,7 +1,7 @@
 {
   "name": "dev-team",
-  "version": "1.0.1",
-  "description": "Product manager, architect, engineer, tester, code reviewer, documenter, devil's advocate and rubber duck: a team that takes a project from idea to reviewed, tested, documented code.",
+  "version": "1.0.2",
+  "description": "Product manager, architect, planner, developer, release manager, devil's advocate, rubber duck, guide and navigator: a workflow that takes a project from idea to tagged releases, one feature per branch.",
   "author": {
     "name": "r4d01"
   },

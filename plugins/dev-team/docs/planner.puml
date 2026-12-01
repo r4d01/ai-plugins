@@ -1,0 +1,99 @@
+@startuml
+title Planner
+
+actor User as user
+participant "Planner\n(writes docs/PLAN.md only)" as planner
+participant "Devil's Advocate" as da
+participant "docs/ARCHITECTURE.md\n(read-only)" as arch
+participant "Codebase and tests\non main (read-only)" as code
+participant "docs/plans/\n(read-only)" as plans
+participant "docs/PLAN.md" as plan
+participant "Git" as git
+
+note over plan
+  Open features grouped by priority (P1, P2, ...).
+  Same priority = can be built in parallel:
+  no dependencies between them, no shared files or modules.
+  Detailed plans only for the next priority
+  (the earliest one with open features).
+  Closed features (done, or failed and replaced) at the end.
+end note
+
+user -> planner: Create or update the plan, or hand over a failure report
+planner -> git: Check that main is checked out and docs/ARCHITECTURE.md\nexists and has no uncommitted changes
+
+alt Not on main, or docs/ARCHITECTURE.md is missing or has uncommitted changes
+    planner --> user: Stop and explain what to fix first
+else Ready to plan
+    opt docs/PLAN.md has uncommitted changes
+        planner -> user: Show them and ask whether to continue or discard
+        user --> planner: Continue or discard
+    end
+    planner -> arch: Read the architecture
+    planner -> plan: Read the current plan, if any
+
+    == Feature status ==
+    loop For each open feature in docs/PLAN.md
+        planner -> plans: Is docs/plans/<plan-id>/DONE.md on main?
+        alt DONE.md is on main
+            planner -> planner: Implemented, waiting for verification
+        else
+            planner -> git: Does branch feature/<plan-id> exist?
+            alt Branch exists
+                planner -> planner: In progress
+            else No branch
+                planner -> planner: To do
+            end
+        end
+    end
+
+    opt Features waiting for verification
+        planner -> code: Run the testing scopes from docs/ARCHITECTURE.md\nand check the acceptance criteria
+        alt Tests pass and criteria are met
+            planner -> planner: Propose marking the feature done
+        else Tests fail
+            planner -> planner: Propose: close as failed verification, fix feature\nin the next priority, repoint dependencies
+        end
+        planner -> plans: Read Deviations and Follow-ups in each DONE.md
+    end
+
+    opt User hands over a failure report
+        planner -> git: git show feature/<plan-id>:docs/plans/<plan-id>/DONE.md
+        alt The cause is in the architecture or the vision
+            planner --> user: Stop; update docs/ARCHITECTURE.md (or docs/VISION.md) first, then come back
+        else The cause is in the plan
+            planner -> planner: Propose: <plan-id> failed, replaced by a new plan id\nthat addresses the report, repoint dependencies
+        end
+    end
+
+    == Planning ==
+    planner -> code: Compare the codebase with docs/ARCHITECTURE.md
+    loop Until the user approves the plan
+        loop While clarification is needed
+            planner -> user: Ask a question
+            user --> planner: Answer
+        end
+
+        planner -> plan: Edit docs/PLAN.md: status, new and changed features, priorities,\ndependencies, detailed plans for the next priority, closed features at the end
+        planner -> planner: Check that dependencies point only to earlier priorities\nand that features with the same priority share no files or modules
+        planner --> user: Show the full plan and the diff,\nand flag changes that affect features in progress
+
+        opt User asks for a Devil's Advocate review
+            ref over user, da
+                Devil's Advocate review (see the devils-advocate agent)
+            end ref
+            user -> planner: Changes the user agreed to
+        end
+
+        alt User asks for another pass
+            user -> planner: Further changes
+        else User approves the plan as shown
+            user -> planner: Approve
+        end
+    end
+
+    planner -> git: Commit only docs/PLAN.md
+    git --> planner: Commit hash
+    planner --> user: Commit hash. Next step: start a developer\nfor each feature that is ready to start
+end
+@enduml
