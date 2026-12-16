@@ -50,6 +50,8 @@ A task that fails is not merged: the `planner` replaces it. Each agent tells you
 
 Diagrams: [`plugins/dev-team/docs/`](plugins/dev-team/docs/) (PlantUML).
 
+Coming from v1.0.2? [Migrate your project's docs](plugins/dev-team/docs/migrate-from-v1.0.2.md).
+
 #### Documents
 
 Each fact has one home. Past the soft limit an agent suggests cuts; at the hard limit it must cut
