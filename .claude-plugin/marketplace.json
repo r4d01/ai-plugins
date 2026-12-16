@@ -8,7 +8,7 @@
     {
       "name": "dev-team",
       "source": "./claude/dev-team",
-      "description": "Product manager, architect, planner, developer, release manager, devil's advocate, rubber duck, guide and navigator: a workflow that takes a project from idea to tagged releases, one feature per branch."
+      "description": "Product manager, architect, planner, developer, release manager, devil's advocate, rubber duck and workflow guide: a workflow for one person that builds small features on their own branches, with short documents."
     }
   ]
 }

@@ -8,67 +8,65 @@ marketplace for both.
 
 ### dev-team
 
-A workflow for one person's local development that takes a project from an idea to tagged
-releases, one feature per branch.
+A workflow for one person's local development: small features, short documents, and nothing on
+`main` until a feature is finished.
 
-| Agent | Does | Writes | Model (Claude / Codex) |
-|---|---|---|---|
-| `product-manager` | Brainstorms the product, researches alternatives | `docs/VISION.md` | opus / sol |
-| `architect` | Tech stack, architecture and testing scopes | `docs/ARCHITECTURE.md` | opus / sol |
-| `planner` | Prioritized, decoupled features; verifies merged ones | `docs/PLAN.md` | opus / sol |
-| `developer` | Builds one feature: code, tests, docs, self-review, commits | code, docs, `docs/plans/<plan-id>/` on `feature/<plan-id>` | sonnet / terra |
-| `release-manager` | Releases verified features | `CHANGELOG.md`, tag `vX.Y` | sonnet / terra |
-| `devils-advocate` | Challenges a document or idea, proposes changes | nothing | opus / sol |
-| `rubber-duck` | Listens and asks questions while you think | nothing | sonnet / terra |
-| `guide` | Explains how the workflow works | nothing | sonnet / terra |
-| `navigator` | Recaps where your project stands and what to do next | nothing | sonnet / terra |
+| Agent | Does | Model (Claude / Codex) |
+|---|---|---|
+| `planner` | Plans one feature as 2-5 tasks, parks other ideas, finishes the feature | opus / sol |
+| `developer` | Builds one task, merges it into the feature branch after your OK | sonnet / terra |
+| `product-manager` | Brainstorms the product's vision, to start a project or change its direction | opus / sol |
+| `architect` | Decides the tech stack, components and test commands for the whole project | opus / sol |
+| `release-manager` | Turns finished features into a version and a local tag | sonnet / terra |
+| `devils-advocate` | Challenges a document or an idea, blockers first | opus / sol |
+| `rubber-duck` | Listens and asks questions while you think | sonnet / terra |
+| `workflow-guide` | Tells you where you are and what to run next, explains the workflow | sonnet / terra |
 
-Each file has one writer; if it needs a change, ask its owner. You start every agent, approve
-document and release commits, review and merge every branch, and push. The developer commits on
-its own branch without asking. No agent starts another, merges or pushes.
-
-New here? Ask the `guide`. Coming back to a project? Ask the `navigator`: it tells you your
-branch, uncommitted changes, current phase and next step.
+You start every agent, approve documents section by section, approve every task before it is
+merged, merge features into `main`, and push. Developers commit on their own task branch without
+asking. Not sure what to do next? Ask the `workflow-guide`.
 
 #### Workflow
 
 ```
-idea ─▶ product-manager ─▶ docs/VISION.md
-     ─▶ architect       ─▶ docs/ARCHITECTURE.md
-     ─▶ planner         ─▶ docs/PLAN.md
-     ─▶ developer (one per feature) ─▶ you review and merge
-     ─▶ planner verifies on main
-     ─▶ release-manager ─▶ CHANGELOG.md + tag vX.Y ─▶ you push
+main
+ └─ feature/login                 docs/feature-login/PLAN.md, 2-5 tasks
+     ├─ task/login/01-form        developer, own worktree
+     └─ task/login/02-session     developer, in parallel
 ```
 
-1. **Vision, architecture, plan.** Each agent asks questions, edits its document in the working
-   tree and commits it when you approve. A change cascades down this chain, driven by you. Run
-   the `devils-advocate` on any document before approving it.
-2. **Features.** Features with the same priority (`P1`, `P2`, ...) share no files, so their
-   developers can run in parallel, each in its own git worktree. `MEMORY.md` lets a new session
-   resume; `DONE.md` reports the result. Never merge a failed feature: give its report to the
-   planner.
-3. **Verification.** After merging, run the planner: it tests `main` and marks features done.
-4. **Release.** The `release-manager` writes the changelog and creates the tag. You push.
+1. **Plan.** The `planner` creates the feature branch and writes a short plan. A new project
+   starts with the `product-manager` and the `architect` on the same branch; later you need them
+   only to change the project's direction.
+2. **Build.** A `developer` builds each task on its own branch. Independent tasks can run in
+   parallel.
+3. **Merge.** You review each task. After your OK its developer merges it into the feature
+   branch, one task at a time, and reruns the tests on top of the previous one.
+4. **Finish.** The `planner` updates the README and the changelog, moves lasting facts to the
+   project documents, and deletes the plan. You review the feature and merge it into `main`.
+5. **Release**, if you want one. The `release-manager` sets the version and tags it. You push.
+
+A task that fails is not merged: the `planner` replaces it. Each agent tells you the next step.
 
 Diagrams: [`plugins/dev-team/docs/`](plugins/dev-team/docs/) (PlantUML).
 
-#### Hand-offs
+#### Documents
 
-| When this agent finishes... | ...it points you to |
-|---|---|
-| product-manager changed `docs/VISION.md` | architect |
-| architect changed `docs/ARCHITECTURE.md` | planner |
-| architect stopped on a missing or unclear vision | product-manager |
-| planner changed `docs/PLAN.md` | a developer for each feature ready to start |
-| planner marked features done | release-manager (optional) |
-| planner stopped on a problem in the architecture or vision | architect (or product-manager) |
-| developer finished a feature | your review and merge, then planner |
-| developer's feature failed | planner, with the `DONE.md` report |
-| release-manager released | you: push `main` and the tag |
-| release-manager found `main` not ready | planner |
-| devils-advocate finished a review | the owner of the reviewed document |
-| rubber-duck reached a conclusion | the agent whose document it changes |
+Each fact has one home. Past the soft limit an agent suggests cuts; at the hard limit it must cut
+before adding.
+
+| File | Holds | Written by | Lines (soft / hard) |
+|---|---|---|---|
+| `docs/VISION.md` | why, and for whom | product-manager | 40 / 80 |
+| `docs/ARCHITECTURE.md` | how the project is built | architect | 80 / 160 |
+| `docs/feature-<name>/PLAN.md` | the current feature; deleted when it is finished | planner | 60 / 120 |
+| `docs/feature-<name>/memory-<task-id>.md` | notes to resume a task; deleted when it is merged | developer | - |
+| `docs/IDEAS.md` | parked ideas, one line each | planner; others add lines | - |
+| `README.md`, *What works today* | what the product does now | planner, when finishing | - |
+| `CHANGELOG.md` | unreleased changes and releases | planner, release-manager | - |
+
+Two exceptions: the planner may add a line or two to the vision or the architecture when it
+finishes a feature, and a developer sets its task's status in `PLAN.md` when merging.
 
 ## Claude Code
 
@@ -85,7 +83,8 @@ subagent:
 ```
 Use the product-manager agent: I want a CLI that syncs my dotfiles.
 Continue the product-manager with my answers: ...
-Use the developer agent: implement 014-user-login
+Use the planner agent: plan a login feature
+Use the developer agent: implement 01-form
 ```
 
 Update through the `r4d01` marketplace in `/plugin`. If you have old copies of these agents in
@@ -111,7 +110,7 @@ conversation:
 
 ```
 $product-manager I want a CLI that syncs my dotfiles.
-$developer implement 014-user-login
+$developer implement 01-form
 ```
 
 For real subagents (own context and model), clone the repo, link its TOML files and ask for
@@ -126,7 +125,7 @@ ln -s ~/.local/share/ai-plugins/codex/dev-team/agents/*.toml ~/.codex/agents/
 The links follow the clone: run `git -C ~/.local/share/ai-plugins pull` to update them.
 
 ```
-Use the developer agent: implement 014-user-login
+Use the developer agent: implement 01-form
 ```
 
 ## Development
