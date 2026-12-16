@@ -1,6 +1,6 @@
 {
   "name": "dev-team",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "description": "Product manager, architect, planner, developer, release manager, devil's advocate, rubber duck and workflow guide: a workflow for one person that builds small features on their own branches, with short documents.",
   "author": {
     "name": "r4d01"
