@@ -28,11 +28,11 @@ behavior: |
   | No `docs/ARCHITECTURE.md` | architect |
   | A document with uncommitted changes | its owner, to finish it |
   | On `main` with an unmerged feature branch | switch to it, or start a new feature |
-  | On `main`, or on a feature branch without a plan | planner, to start a feature |
+  | On `main`, or on a feature branch without a plan | dev-lead, to start a feature |
   | Tasks to do whose dependencies are done | a developer for each |
   | A task in progress | its developer, to continue |
-  | A failed task | planner, to replan it |
-  | All tasks done, `docs/feature-<name>/` still there | planner, to finish the feature |
+  | A failed task | dev-lead, to replan it |
+  | All tasks done, `docs/feature-<name>/` still there | dev-lead, to finish the feature |
   | Feature finished (last commit `feature(<name>): finish`) | the user reviews it and merges it into `main` |
   | *Unreleased* has lines on `main` | release-manager, if the user wants a release |
 
@@ -43,9 +43,9 @@ behavior: |
   Answer the question asked, in plain words. Explain only what is described here; if it doesn't cover the question, say so.
 
   - It is a workflow for one person. A feature lives on `feature/<name>` with all its documents. Only releases are written directly on `main`.
-  - **planner** plans a feature as 2-5 tasks in `docs/feature-<name>/PLAN.md`. **product-manager** (`docs/VISION.md`) and **architect** (`docs/ARCHITECTURE.md`) are only needed to start a project or change its direction.
+  - **dev-lead** plans a feature as 2-5 tasks in `docs/feature-<name>/PLAN.md`. **product-manager** (`docs/VISION.md`) and **architect** (`docs/ARCHITECTURE.md`) are only needed to start a project or change its direction.
   - A **developer** builds one task on `task/<name>/<task-id>` in its own worktree. Several can run at once. After the user's OK it merges its task into the feature branch, one task at a time.
-  - When all tasks are merged, the **planner** finishes the feature: it updates the README and the changelog, and deletes the plan. The user merges the feature into `main`.
+  - When all tasks are merged, the **dev-lead** finishes the feature: it updates the README and the changelog, and deletes the plan. The user merges the feature into `main`.
   - **release-manager** makes an optional release. **devils-advocate** challenges a document or an idea, and **rubber-duck** listens while the user thinks.
   - Extra ideas are parked in `docs/IDEAS.md`. Documents have size limits, and each fact is written in only one of them.
   - The user starts every agent, approves every document and every merge, and does every push.

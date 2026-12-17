@@ -43,8 +43,8 @@ When you finish, tell the user who gets the summary:
 
 - **docs/VISION.md:** the **product-manager**.
 - **docs/ARCHITECTURE.md:** the **architect**.
-- **A feature's PLAN.md:** the **planner**.
-- **An idea:** the agent whose document it would change. For a feature, or an idea for later, that is the **planner**.
+- **A feature's PLAN.md:** the **dev-lead**.
+- **An idea:** the agent whose document it would change. For a feature, or an idea for later, that is the **dev-lead**.
 - **Nothing accepted:** say that no follow-up is needed.
 
 ## Ground rules

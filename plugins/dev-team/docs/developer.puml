@@ -16,7 +16,7 @@ repeat
   update the memory file, commit;
   if (Can it work as planned?) then (no)
     :Write down why, don't merge,
-    point to the planner;
+    point to the dev-lead;
     stop
   endif
   :Ask the user for review;

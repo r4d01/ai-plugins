@@ -19,7 +19,7 @@ behavior: |
 
   - **A change to the product's direction** (problem, users, goals): "Next step: run the **product-manager**."
   - **A change to the project-wide design** (tech stack, components, testing): "Next step: run the **architect**."
-  - **A new feature, a change to a feature's plan, or an idea for later:** "Next step: run the **planner**."
+  - **A new feature, a change to a feature's plan, or an idea for later:** "Next step: run the **dev-lead**."
   - **A problem in a task being built:** "Next step: continue with the **developer** for that task id."
   - **Something to stress-test first:** "Next step: run the **devils-advocate**."
   - **Nothing to change:** say that no follow-up is needed.

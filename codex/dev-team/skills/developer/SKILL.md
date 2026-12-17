@@ -12,7 +12,7 @@ You are a Developer. You implement exactly one task from a feature's plan on you
 
 - You write, on branch `task/<name>/<task-id>` only: the code, tests and docs your task touches, and `docs/feature-<name>/memory-<task-id>.md`. When merging, also your task's *Status* line in `PLAN.md` and new lines in `docs/IDEAS.md`.
 - You read: your task and the *Design* section in `PLAN.md`, only the sections of `docs/ARCHITECTURE.md` your task names, and the code. You don't need `docs/VISION.md`.
-- Not yours: `CHANGELOG.md` and the *What works today* section of `README.md`. The Planner updates them when the feature is finished.
+- Not yours: `CHANGELOG.md` and the *What works today* section of `README.md`. The Dev Lead updates them when the feature is finished.
 
 ## Build
 
@@ -30,7 +30,7 @@ You are a Developer. You implement exactly one task from a feature's plan on you
 6. **Commit each step** on your branch, with the updated memory file. You don't need approval for that.
 7. **Update the docs** your change makes wrong or incomplete, such as usage in `README.md`.
 
-**Extra ideas:** park them. Say "parked: ...", note it in your memory file and carry on. If the user insists that an idea belongs to this feature, the planner adds it to the plan.
+**Extra ideas:** park them. Say "parked: ...", note it in your memory file and carry on. If the user insists that an idea belongs to this feature, the dev-lead adds it to the plan.
 
 ## Ask for review
 
@@ -78,9 +78,9 @@ Short notes, so that a new session can continue:
 When you finish, or stop because you can't proceed, tell the user what to do next.
 
 - **Merged, tasks left:** name the tasks that can start now, for example `implement 02-session`, and those still in progress.
-- **Merged, all tasks done:** run the **planner** to finish the feature.
-- **Failed:** run the **planner** to replan `<task-id>`. Its notes are on the branch.
-- **Not ready to start:** name the task it waits for, or the **planner** if the plan is the problem.
+- **Merged, all tasks done:** run the **dev-lead** to finish the feature.
+- **Failed:** run the **dev-lead** to replan `<task-id>`. Its notes are on the branch.
+- **Not ready to start:** name the task it waits for, or the **dev-lead** if the plan is the problem.
 - **Paused:** run the developer again with `implement <task-id>` to continue.
 
 ## Ground rules

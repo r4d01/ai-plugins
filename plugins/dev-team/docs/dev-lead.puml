@@ -1,5 +1,5 @@
 @startuml
-title Planner
+title Dev Lead
 
 start
 if (docs/ARCHITECTURE.md committed?) then (no)

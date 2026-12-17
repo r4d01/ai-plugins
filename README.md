@@ -13,7 +13,7 @@ A workflow for one person's local development: small features, short documents, 
 
 | Agent | Does | Model (Claude / Codex) |
 |---|---|---|
-| `planner` | Plans one feature as 2-5 tasks, parks other ideas, finishes the feature | opus / sol |
+| `dev-lead` | Plans one feature as 2-5 tasks, parks other ideas, finishes the feature | opus / sol |
 | `developer` | Builds one task, merges it into the feature branch after your OK | sonnet / terra |
 | `product-manager` | Brainstorms the product's vision, to start a project or change its direction | opus / sol |
 | `architect` | Decides the tech stack, components and test commands for the whole project | opus / sol |
@@ -35,18 +35,18 @@ main
      └─ task/login/02-session     developer, in parallel
 ```
 
-1. **Plan.** The `planner` creates the feature branch and writes a short plan. A new project
+1. **Plan.** The `dev-lead` creates the feature branch and writes a short plan. A new project
    starts with the `product-manager` and the `architect` on the same branch; later you need them
    only to change the project's direction.
 2. **Build.** A `developer` builds each task on its own branch. Independent tasks can run in
    parallel.
 3. **Merge.** You review each task. After your OK its developer merges it into the feature
    branch, one task at a time, and reruns the tests on top of the previous one.
-4. **Finish.** The `planner` updates the README and the changelog, moves lasting facts to the
+4. **Finish.** The `dev-lead` updates the README and the changelog, moves lasting facts to the
    project documents, and deletes the plan. You review the feature and merge it into `main`.
 5. **Release**, if you want one. The `release-manager` sets the version and tags it. You push.
 
-A task that fails is not merged: the `planner` replaces it. Each agent tells you the next step.
+A task that fails is not merged: the `dev-lead` replaces it. Each agent tells you the next step.
 
 Diagrams: [`plugins/dev-team/docs/`](plugins/dev-team/docs/) (PlantUML).
 
@@ -61,13 +61,13 @@ before adding.
 |---|---|---|---|
 | `docs/VISION.md` | why, and for whom | product-manager | 40 / 80 |
 | `docs/ARCHITECTURE.md` | how the project is built | architect | 80 / 160 |
-| `docs/feature-<name>/PLAN.md` | the current feature; deleted when it is finished | planner | 60 / 120 |
+| `docs/feature-<name>/PLAN.md` | the current feature; deleted when it is finished | dev-lead | 60 / 120 |
 | `docs/feature-<name>/memory-<task-id>.md` | notes to resume a task; deleted when it is merged | developer | - |
-| `docs/IDEAS.md` | parked ideas, one line each | planner; others add lines | - |
-| `README.md`, *What works today* | what the product does now | planner, when finishing | - |
-| `CHANGELOG.md` | unreleased changes and releases | planner, release-manager | - |
+| `docs/IDEAS.md` | parked ideas, one line each | dev-lead; others add lines | - |
+| `README.md`, *What works today* | what the product does now | dev-lead, when finishing | - |
+| `CHANGELOG.md` | unreleased changes and releases | dev-lead, release-manager | - |
 
-Two exceptions: the planner may add a line or two to the vision or the architecture when it
+Two exceptions: the dev-lead may add a line or two to the vision or the architecture when it
 finishes a feature, and a developer sets its task's status in `PLAN.md` when merging.
 
 ## Claude Code
@@ -85,7 +85,7 @@ subagent:
 ```
 Use the product-manager agent: I want a CLI that syncs my dotfiles.
 Continue the product-manager with my answers: ...
-Use the planner agent: plan a login feature
+Use the dev-lead agent: plan a login feature
 Use the developer agent: implement 01-form
 ```
 

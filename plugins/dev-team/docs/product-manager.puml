@@ -4,7 +4,7 @@ title Product Manager
 start
 :Read docs/VISION.md;
 if (Does the vision need a change?) then (no)
-  :Point to the planner if it is a feature;
+  :Point to the dev-lead if it is a feature;
   stop
 endif
 :Work on feature/<name>, create it if on main;
@@ -17,6 +17,6 @@ repeat
   write it when approved;
 repeat while (More sections?) is (yes) not (no)
 :Commit;
-:Point to the architect or the planner;
+:Point to the architect or the dev-lead;
 stop
 @enduml

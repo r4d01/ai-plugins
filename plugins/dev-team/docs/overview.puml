@@ -2,7 +2,7 @@
 title dev-team: the life of a feature
 
 actor User as user
-participant "Planner" as planner
+participant "Dev Lead" as devlead
 participant "Developer\n(one per task)" as dev
 participant "task/<name>/<task-id>\n(own worktree)" as task
 participant "feature/<name>" as feature
@@ -16,8 +16,8 @@ opt New project, or a new direction
 end
 
 == Plan ==
-user -> planner: What to build
-planner -> feature: Create the branch, commit PLAN.md (2-5 tasks)\nand park other ideas in docs/IDEAS.md
+user -> devlead: What to build
+devlead -> feature: Create the branch, commit PLAN.md (2-5 tasks)\nand park other ideas in docs/IDEAS.md
 
 == Build (tasks can run in parallel) ==
 user -> dev: Implement <task-id>
@@ -30,8 +30,8 @@ dev -> task: Bring in the latest feature branch, rerun the tests
 dev -> feature: Merge, remove the worktree and the task branch
 
 == Finish ==
-user -> planner: Finish the feature
-planner -> feature: Update README and CHANGELOG, delete the plan
+user -> devlead: Finish the feature
+devlead -> feature: Update README and CHANGELOG, delete the plan
 user -> main: Review and merge the feature
 
 opt The user wants a release

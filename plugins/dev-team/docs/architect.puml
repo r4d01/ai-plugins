@@ -8,7 +8,7 @@ if (docs/VISION.md committed?) then (no)
 endif
 :Read the vision, the architecture and the code;
 if (Does the project-wide architecture need a change?) then (no)
-  :Point to the planner if it is about one feature;
+  :Point to the dev-lead if it is about one feature;
   stop
 endif
 :Work on feature/<name>, create it if on main;
@@ -23,6 +23,6 @@ repeat
   write it when approved;
 repeat while (More sections?) is (yes) not (no)
 :Commit;
-:Point to the planner;
+:Point to the dev-lead;
 stop
 @enduml
